@@ -102,7 +102,7 @@ export class World {
   size() {
     const [w, h] = [innerWidth, innerHeight]; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); this.fx.setPixelRatio(this.ratio); this.fx.setSize(w, h);
     const a = w / h; this.cam.aspect = a; this.cam.fov = a > 1.1 ? 36 : 36 * min(1.75, 1.1 / a); this.cam.updateProjectionMatrix();
-    for (const b of this.backs) b.scale.setScalar(1.12 * max(1, Math.tan((this.cam.fov * PI) / 360) / Math.tan((37 * PI) / 360)));
+    for (const b of this.backs) b.scale.setScalar(1.12 * max(1, a / 1.8, Math.tan((this.cam.fov * PI) / 360) / Math.tan((37 * PI) / 360)));
   }
 
   // The room is rendered twice, asleep and awake, softened like a lens would, and
