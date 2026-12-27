@@ -1,16 +1,18 @@
 # Lit by Heart
 
-A family Christmas tree that stays dark until you smile.
+**A family Christmas tree that stays dark until you smile.**
 
-Your family is on a call, each at their own computer. One person starts a tree and reads out a five-letter code. The light passes from person to person: on your turn you smile, and your ornament fills with light on everyone's screen. Your smile is engraved on it as a line drawing, and it beats at your own pulse rate. When the last person lights up, every heart falls into one beat and the whole tree comes on.
+Your family is on a call, each person at their own computer. One person starts a tree and reads out a five letter code. Everyone joins. On your turn you smile, and your light fills up on every screen. Your smile is drawn on your ornament, and the ornament beats with your real pulse. When the last person smiles, the whole tree lights up.
 
-Smiles and pulse are read live by the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/docs).
+Your smile and pulse are read live by the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/docs).
 
-**[Try it in your browser](https://vivekyarra.github.io/lit-by-heart/)** with a pretend smile. Real smiles need the desktop app.
+**[Watch the demo](https://youtu.be/MYEqHo_Fgfg)** or **[open it in your browser](https://vivekyarra.github.io/lit-by-heart/)**
+
+In the browser you hold a button to smile. The desktop app reads your real smile and pulse.
 
 ## Run it
 
-You need Node.js 20 or newer, a webcam and a free [Presage API key](https://physiology.presagetech.com/auth/register). The SDK supports Windows x64, macOS on Apple Silicon, and Linux.
+You need Node.js 20 or newer, a webcam and a free [Presage API key](https://physiology.presagetech.com/auth/register). It runs on Windows, Linux and Macs with Apple Silicon.
 
 ```bash
 npm ci
@@ -20,32 +22,37 @@ npm start
 
 Put your key in `.env` before `npm start`. The first start downloads Electron if npm has not already.
 
-No key? Choose **No camera** and hold the button to smile. That smile and pulse are pretend, and the app says so before you start.
+No camera? Choose **No camera** and hold the button to smile.
 
-To try both sides alone, start a tree for 2 in the desktop app and join it from the browser page.
+Trying it alone? Start a tree for 2 in the app, then join it from the browser page.
 
-## Where the SDK is used
+## What Presage does here
 
 | Signal | What it does | Code |
 | --- | --- | --- |
-| Expressions | Your smile fills the ornament with light | [`src/core/smile.js`](src/core/smile.js) |
-| Face landmarks | A second way to see a smile, and the line drawing | [`src/core/smile.js`](src/core/smile.js), [`src/core/portrait.js`](src/core/portrait.js) |
-| Pulse rate | How fast your ornament beats | [`src/core/heart.js`](src/core/heart.js) |
+| Expressions | Your smile fills the ornament with light | [smile.js](src/core/smile.js) |
+| Face landmarks | Draws your smile on the glass | [portrait.js](src/core/portrait.js) |
+| Pulse rate | Sets how fast your ornament beats | [heart.js](src/core/heart.js) |
 
-The adapter is [`src/signals/presage.js`](src/signals/presage.js). Every smile is measured against that person's own resting face. The smile is read first and by itself, because asking for a pulse makes the SDK wait until it can see your chest. The pulse is read once your light is on, from a picture whose bottom edge is stretched to make room for people sitting close. A pulse is used only when several confident readings agree. If none arrives, the ornament glows steadily instead of using a made-up number.
+All SDK calls are in [presage.js](src/signals/presage.js). The smile is read first, so your light comes on within seconds and your face is all it needs. Then the pulse is read, using a taller copy of the picture with its bottom edge stretched. An ornament beats only when five steady pulse readings agree. Until then it glows.
 
-## Privacy
+## Your privacy
 
-- The camera starts only on your turn, after you press **Allow camera**. It stops as soon as your light joins the tree, on `Esc`, or when you close the window.
-- Video is processed on your computer. The app shows it to you alone, in a small preview, and never saves or sends it. There is no microphone access.
-- **Your family receives** your name, how brightly you are glowing, a line drawing made of about 100 points, and your pulse rate. These go directly between computers over an encrypted WebRTC connection, or through a PeerJS relay when a direct one is not possible.
-- [PeerJS](https://peerjs.com)'s public service introduces the computers to each other. It sees the family code and your IP address.
-- The app stores nothing. Everything is gone when the windows close.
-- The SDK contacts Presage to check the API key and count usage. Optional SDK telemetry is off (`enableTelemetry: false`).
+**You say yes first.** The camera starts only after you press **Allow camera**, and only on your turn. It stops when your light joins the tree, when you press Esc, or when you close the window.
 
-Only the person whose turn it is should be in the frame. This is for fun. It is not a health check and does not measure how anyone feels.
+**Your video stays with you.** It is read on your own computer. It is never saved and never sent. The app does not use the microphone.
 
-## Test
+**What your family gets.** Your name, your light, a line drawing made of about 100 points, and your pulse rate. This goes from computer to computer over an encrypted connection, or through a PeerJS relay when a direct path is blocked.
+
+**[PeerJS](https://peerjs.com)** is the free service that connects the screens. It sees the family code and your IP address.
+
+**Nothing is kept.** Close the window and it is all gone.
+
+**Presage SDK.** Optional telemetry is off. The SDK contacts Presage to check the key and count usage.
+
+Lit by Heart is made for fun. It is not a health tool.
+
+## Test it
 
 ```bash
 npm test
@@ -53,8 +60,8 @@ npm run check:connection
 npm run playtest
 ```
 
-`check:connection` joins two people over the real internet. `playtest` has two windows light a tree together and saves screenshots.
+The second command joins two people over the real internet. The third has two windows light a tree together and saves pictures of it.
 
 ## Credits
 
-The room, tree and ornaments are modelled in code with [three.js](https://threejs.org). Chimes and heartbeats are synthesised. The voice was recorded with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Fonts are Caprasimo and Figtree (SIL Open Font License). MIT licence.
+The room, tree and ornaments are made in code with [three.js](https://threejs.org). The voice was made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Fonts are Caprasimo and Figtree (SIL Open Font License). MIT licence.
