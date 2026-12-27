@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com">
+<meta name="description" content="A family tree that stays dark until you smile.">
+<title>Lit by Heart</title>
+<link rel="stylesheet" href="app.bundle.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<p id="hint" role="status"></p>
+<div id="cue" role="status"></div>
+<main id="ui"></main>
+<button id="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5q3 3.500 0 7M18.500 6q5 6 0 12"/></svg></button>
+<script src="app.bundle.js"></script>
+</body>
+</html>
