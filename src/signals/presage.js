@@ -11,8 +11,8 @@ const ms = (us) => Number(us) / 1000;
 const errorName = (code) => Object.keys(SmartSpectraErrorCode).find((k) => SmartSpectraErrorCode[k] === code) || String(code);
 
 export class PresageSignals {
-  constructor({ apiKey, onSample, onHint, onError, onPulse }) {
-    Object.assign(this, { onSample, onHint, onError, onPulse });
+  constructor({ apiKey, onSample, onHint, onError, onPulse, onStream }) {
+    Object.assign(this, { onSample, onHint, onError, onPulse, onStream });
     this.live = true;
     this.last = { points: null };
     this.sdk = new SmartSpectraSDK({
@@ -24,9 +24,19 @@ export class PresageSignals {
     this.sdk.on('validationStatus', (code, _t, hint) => onHint(code === ValidationCode.kOk ? '' : hint));
     this.sdk.on('error', (code, message, retryable) => onError(errorName(code), message, retryable));
   }
-  async start() { await this.sdk.start(); }
+  async start() {
+    // A smaller picture is four times less work per frame. The SDK ends the
+    // session if frames arrive too slowly, so speed matters more than detail.
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+    if (this.stopped) { this.release(); return; }
+    this.sdk.useMediaStream(this.stream);
+    this.onStream?.(this.stream);
+    await this.sdk.start();
+  }
+  release() { for (const t of this.stream?.getTracks() || []) t.stop(); }
   async stop() {
-    try { await this.sdk.stop(); } finally { this.sdk.destroy(); }
+    this.stopped = true;
+    try { await this.sdk.stop(); } finally { this.release(); this.sdk.destroy(); }
   }
 
   read(m) {

@@ -37,7 +37,7 @@ The adapter is [`src/signals/presage.js`](src/signals/presage.js). Every smile i
 ## Privacy
 
 - The camera starts only on your turn, after you press **Allow camera**. It stops as soon as your light joins the tree, on `Esc`, or when you close the window.
-- Video is processed on your computer. The app never shows, saves or sends it. There is no microphone access.
+- Video is processed on your computer. The app shows it to you alone, in a small preview, and never saves or sends it. There is no microphone access.
 - **Your family receives** your name, how brightly you are glowing, a line drawing made of about 100 points, and your pulse rate. These go directly between computers over an encrypted WebRTC connection, or through a PeerJS relay when a direct one is not possible.
 - [PeerJS](https://peerjs.com)'s public service introduces the computers to each other. It sees the family code and your IP address.
 - The app stores nothing. Everything is gone when the windows close.

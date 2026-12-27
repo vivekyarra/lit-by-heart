@@ -182,7 +182,14 @@ export class World {
   hang(id) { const o = this.find(id); o.from = o.g.position.clone(); o.goal = this.seat(this.ornaments.indexOf(o)); o.size = 1; o.t = 0; this.hero = null; this.closeTo = 0; this.burst(o.from, 0.6); }
   lightAll(room) { const b = room.people.map((l) => l.bpm).filter(Boolean); this.together.bpm = b.length ? b.reduce((x, y) => x + y, 0) / b.length : 66; this.together.to = 1; this.blazeTo = 1; this.burst(V(0, HEIGHT + 0.4, 0.4), 1.7); for (const o of this.ornaments) o.flash = 1; }
 
+  // While the camera is on, the tree draws less often and more simply. The SDK
+  // copies each camera frame on this same thread and must not be kept waiting.
+  calm(on) {
+    if (on === !!this.quiet) return; this.quiet = on; this.r.shadowMap.autoUpdate = !on;
+    if (on) { this.full = this.ratio; this.ratio = min(this.ratio, 1000 / innerWidth); } else { this.ratio = this.full; this.slow = 0; } this.size();
+  }
   draw(t) {
+    if (this.quiet && t - this.t < 48) return;
     const dt = min(60, t - (this.t || t)); this.t = t; const slow = 1 - exp(-dt / 900);
     this.blaze += (this.blazeTo - this.blaze) * (1 - exp(-dt / 1300)); this.together.k += (this.together.to - this.together.k) * (1 - exp(-dt / 1500)); this.close += (this.closeTo - this.close) * slow; const b = this.blaze;
     const all = this.together.k * beat(t, this.together.bpm);
@@ -198,6 +205,7 @@ export class World {
     for (const f of this.flakes) { f.position.y -= (f.userData.v * dt) / 1000; f.position.x += sin(t / 900 + f.userData.v * 40) * 0.0014; if (f.position.y < 2.4) f.position.y = 6.2; }
     this.dustAge += dt / 1000; if (this.dustAge < 4) { const p = this.dust.geometry.attributes.position; const v = this.dust.userData.v; for (let i = 0; i < v.length; i++) { const w = v[i]; w.multiplyScalar(exp(-dt / 900)); w.y -= dt * 0.00035; p.setXYZ(i, p.getX(i) + (w.x * dt) / 1000, p.getY(i) + (w.y * dt) / 1000, p.getZ(i) + (w.z * dt) / 1000); } p.needsUpdate = true; this.dust.material.opacity = clamp((4 - this.dustAge) / 2.5); } else this.dust.material.opacity = 0;
     const c = this.close; this.cam.position.set(sin(t / 6400) * (0.35 + b * 0.55), 3.3 + sin(t / 5100) * 0.08, 13.4 - c * 2.3 - b * 0.3); this.cam.lookAt(0, 2.72 + c * 0.45, 0);
+    if (this.quiet) { this.r.render(this.scene, this.cam); return; }
     this.fx.render(dt / 1000);
     // Drop resolution before frame rate: reading a pulse needs a steady camera.
     this.slow = this.slow * 0.96 + (dt > 27 ? 0.04 : 0); if (this.slow > 0.6 && this.ratio > 0.7) { this.ratio *= 0.8; this.slow = 0; this.size(); }
