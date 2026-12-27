@@ -27,6 +27,11 @@ test('a resting face never lights the bulb, a small smile does', () => {
   feed(m, t, 1300, { expr: { happy: 22 }, points: face(62) });
   assert.equal(m.done, true);
 });
+test('someone already smiling at the start still lights up', () => {
+  const m = new SmileMeter();
+  feed(m, 0, 2500, { expr: { happy: 95 }, points: face(70) });
+  assert.equal(m.done, true);
+});
 test('a brief twitch is not a smile', () => {
   const m = new SmileMeter();
   let t = feed(m, 0, 500, { expr: { happy: 5 }, points: face(60) });
