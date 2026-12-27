@@ -6,7 +6,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "start": "npm run build && electron .",
+    "start": "npm run build && node node_modules/electron/install.js && electron .",
     "build": "esbuild src/app/main.js --bundle --minify --format=iife --platform=browser --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.mp3=dataurl --outfile=app/app.bundle.js && esbuild src/preload.js --bundle --platform=node --external:electron --outfile=app/preload.bundle.js",
     "test": "node --test",
     "build:web": "esbuild src/app/main.js --bundle --minify --format=iife --platform=browser --loader:.woff2=dataurl --loader:.woff=dataurl --loader:.mp3=dataurl --alias:@smartspectra/node-sdk/renderer=./web/no-sdk.js --alias:@smartspectra/node-sdk/messages=./web/no-sdk.js --outfile=site/app.bundle.js && node -e \"require('fs').copyFileSync('app/index.html','site/index.html')\"",

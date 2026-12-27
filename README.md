@@ -18,7 +18,7 @@ cp .env.example .env
 npm start
 ```
 
-Put your key in `.env` before `npm start`. If your npm version blocks install scripts, run `node node_modules/electron/install.js` once.
+Put your key in `.env` before `npm start`. The first start downloads Electron if npm has not already.
 
 No key? Choose **No camera** and hold the button to smile. Those ornaments say "pretend".
 
