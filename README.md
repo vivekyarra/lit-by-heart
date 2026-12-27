@@ -20,7 +20,7 @@ npm start
 
 Put your key in `.env` before `npm start`. The first start downloads Electron if npm has not already.
 
-No key? Choose **No camera** and hold the button to smile. That smile and pulse are pretend, and the app says so before you start.
+No key? Choose **No camera** and hold the button to smile. Those ornaments say "pretend".
 
 To try both sides alone, start a tree for 2 in the desktop app and join it from the browser page.
 
