@@ -1,5 +1,5 @@
 // No camera: hold the button to smile. The face and the pulse are made up, and
-// the ornament says "pretend" wherever it goes.
+// the person is told so before they start.
 import { PORTRAIT_POINTS } from '../core/portrait.js';
 
 export class PretendSignals {
