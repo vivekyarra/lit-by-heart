@@ -38,7 +38,7 @@ const on = (sel, fn, ev = 'click') => { const e = ui.querySelector(sel); if (e) 
 function cue(text) { const c = $('cue'); if (c.textContent === text) return; c.textContent = text; c.classList.remove('pop'); void c.offsetWidth; if (text) c.classList.add('pop'); }
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 async function stopSignals() {
-  const x = signals; signals = null; $('hint').textContent = '';
+  const x = signals; signals = null; $('hint').textContent = ''; $('me').hidden = true; $('me').srcObject = null; world.calm(false);
   if (x) { try { await x.stop(); } catch (e) { console.warn('stop failed', e.message); } }
 }
 
@@ -117,6 +117,7 @@ const PROBLEMS = {
   kAuthenticationFailed: 'Presage did not accept the key in your .env file.',
   kCreditExhausted: 'This Presage key has run out of credit.',
   kNetworkError: 'Presage could not be reached. Check your internet.',
+  kSustainedLowFrameRate: 'The camera is too slow. Turn on a light and close other apps.',
   kInputUnavailable: 'No camera could be opened. Close other apps using it.',
 };
 
@@ -124,7 +125,7 @@ const PROBLEMS = {
 async function capture(id, name) {
   busy = true; const now = ++run; const gone = () => now !== run;
   const ball = world.hold(id);
-  const smile = new SmileMeter(1900); const heart = new HeartReader();
+  const smile = new SmileMeter(live ? 700 : 1100); const heart = new HeartReader();
   let points = null; let best = 0; let bestPoints = null; let step5 = 0; let sent = 0;
   const problem = async (msg) => {
     if (gone()) return; run++; await stopSignals(); cue('');
@@ -144,9 +145,12 @@ async function capture(id, name) {
   try {
     show(''); cue(live ? 'Look here' : '');
     signals = live ? new PresageSignals({ apiKey, onSample, onPulse,
-      onHint: (h) => { $('hint').textContent = signals ? h : ''; },
-      onError: (code, message, retry) => { console.warn(code, message); if (!retry || PROBLEMS[code]) problem(PROBLEMS[code] || `The camera reading stopped: ${message}`); } })
+      onStream: (st) => { if (gone()) return; $('me').srcObject = st; $('me').hidden = false; },
+      onHint: (h) => { $('hint').textContent = signals ? (/chest/i.test(h) ? 'Move back a little' : h) : ''; },
+      // Any error ends the reading, so always say so and offer another go.
+      onError: (code, message) => { console.warn(code, message); problem(PROBLEMS[code] || `The camera reading stopped: ${message}`); } })
       : new PretendSignals({ onSample, onPulse });
+    if (live) world.calm(true);
     await signals.start(); if (gone()) return;
     while (!smile.ready) { await wait(60); if (gone()) return; }
     cue('Smile!'); say('smile');

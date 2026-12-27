@@ -18,16 +18,21 @@ test('a face keeps its shape after packing', () => {
 });
 
 const feed = (m, from, ms, s) => { for (let t = from; t < from + ms; t += 33) m.push({ t, ...s }); return from + ms; };
-test('a resting face never lights the bulb, a held smile does', () => {
-  const m = new SmileMeter(1800);
-  let t = feed(m, 0, REST_SAMPLES * 33 + 40, { expr: { happy: 5 }, points: face(40) });
-  t = feed(m, t, 4000, { expr: { happy: 8 }, points: face(40) });
+test('a resting face never lights the bulb, a small smile does', () => {
+  const m = new SmileMeter();
+  let t = feed(m, 0, REST_SAMPLES * 33 + 40, { expr: { happy: 5 }, points: face(60) });
+  t = feed(m, t, 6000, { expr: { happy: 9 }, points: face(61) }); // the wobble of a still face
   assert.equal(m.done, false);
   assert.ok(m.fill < 0.05);
-  t = feed(m, t, 900, { expr: { happy: 85 }, points: face(48) });
-  assert.equal(m.done, false);
-  feed(m, t, 1500, { expr: { happy: 85 }, points: face(48) });
+  feed(m, t, 1300, { expr: { happy: 22 }, points: face(62) });
   assert.equal(m.done, true);
+});
+test('a brief twitch is not a smile', () => {
+  const m = new SmileMeter();
+  let t = feed(m, 0, 500, { expr: { happy: 5 }, points: face(60) });
+  t = feed(m, t, 200, { expr: { happy: 90 }, points: face(70) });
+  feed(m, t, 3000, { expr: { happy: 5 }, points: face(60) });
+  assert.equal(m.done, false);
 });
 test('a smile the model does not call happy still counts by its shape', () => {
   const m = new SmileMeter();
