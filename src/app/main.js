@@ -146,7 +146,7 @@ async function capture(id, name) {
     show(''); cue(live ? 'Look here' : '');
     signals = live ? new PresageSignals({ apiKey, onSample, onPulse,
       onStream: (st) => { if (gone()) return; $('me').srcObject = st; $('me').hidden = false; },
-      onHint: (h) => { $('hint').textContent = signals ? (/chest/i.test(h) ? 'Move back a little' : h) : ''; },
+      onHint: (h) => { if (!smile.done) $('hint').textContent = signals ? h : ''; },
       // Any error ends the reading, so always say so and offer another go.
       onError: (code, message) => { console.warn(code, message); problem(PROBLEMS[code] || `The camera reading stopped: ${message}`); } })
       : new PretendSignals({ onSample, onPulse });
@@ -163,12 +163,13 @@ async function capture(id, name) {
     const face = packFace(bestPoints || points); const pretend = !live;
     ball.fill = 1; ball.flash = 1; ball.dress({ name, face, pretend, bpm: null });
     fx.light(); cue(name); show(''); signals.hold?.(false); say('lit');
+    if (live) { $('hint').textContent = 'Finding your heartbeat'; signals.listen().catch((e) => console.info('no pulse:', e.message)); }
     // The light is already lit. If a steady pulse turns up in time, it starts to beat.
     const from = performance.now(); const heard = (ms) => performance.now() - from > ms;
-    show('<button data-pass>Pass the light</button>'); let pass = false; on('[data-pass]', () => { pass = true; });
-    while (!pass && !(heart.result && heard(4200)) && !heard(20000)) {
+    show('<button data-pass>Pass the light</button>'); let pass = false; let lucky = 0; on('[data-pass]', () => { pass = true; });
+    while (!pass && !(heart.result && (lucky ||= performance.now()) && performance.now() - lucky > 3500) && !heard(live ? 32000 : 12000)) {
       await wait(100); if (gone()) return;
-      const b = heart.result; if (b && !ball.light.bpm) { ball.light.bpm = b; thump = b; }
+      const b = heart.result; if (b && !ball.light.bpm) { ball.light.bpm = b; thump = b; if (live) $('hint').textContent = `♥ ${b}`; }
     }
     const bpm = heart.result; await stopSignals(); // the camera is off from here
     thump = null; cue(''); show(''); world.hang(id); fx.light();

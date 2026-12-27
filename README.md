@@ -32,7 +32,7 @@ To try both sides alone, start a tree for 2 in the desktop app and join it from 
 | Face landmarks | A second way to see a smile, and the line drawing | [`src/core/smile.js`](src/core/smile.js), [`src/core/portrait.js`](src/core/portrait.js) |
 | Pulse rate | How fast your ornament beats | [`src/core/heart.js`](src/core/heart.js) |
 
-The adapter is [`src/signals/presage.js`](src/signals/presage.js). Every smile is measured against that person's own resting face. A pulse is used only when several confident readings agree. If none arrives, the ornament glows steadily instead of using a made-up number.
+The adapter is [`src/signals/presage.js`](src/signals/presage.js). Every smile is measured against that person's own resting face. The smile is read first and by itself, because asking for a pulse makes the SDK wait until it can see your chest. The pulse is read once your light is on, from a picture whose bottom edge is stretched to make room for people sitting close. A pulse is used only when several confident readings agree. If none arrives, the ornament glows steadily instead of using a made-up number.
 
 ## Privacy
 
