@@ -40,11 +40,10 @@ function faceTexture(face) {
     for (const [k, d] of Object.entries(paths)) if (k !== 'oval') g.stroke(new Path2D(d));
   });
 }
-function nameTexture(name, pretend) {
+function nameTexture(name) {
   return paint(512, 128, (g) => {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '62px Caprasimo, Georgia, serif'; g.lineWidth = 12; g.strokeStyle = 'rgba(8,10,24,.8)'; g.fillStyle = '#fff6e2'; g.lineJoin = 'round';
     g.strokeText(name, 256, 52, 490); g.fillText(name, 256, 52, 490);
-    if (pretend) { g.font = '30px Caprasimo, Georgia, serif'; g.strokeText('pretend', 256, 106); g.fillText('pretend', 256, 106); }
   });
 }
 
@@ -67,7 +66,7 @@ class Ornament {
   dress(light) {
     this.light = light;
     this.face.material.map = light.face ? faceTexture(light.face) : null; this.face.visible = !!light.face; this.face.material.needsUpdate = true;
-    this.tag.material.map?.dispose(); this.tag.material.map = nameTexture(light.name, light.pretend); this.tag.material.needsUpdate = true;
+    this.tag.material.map?.dispose(); this.tag.material.map = nameTexture(light.name); this.tag.material.needsUpdate = true;
   }
   draw(t, dt, blaze, together) {
     let pulse = 0;
